@@ -3,7 +3,7 @@
         {
             "name": "天地",
             "entry": "sky_ground",
-            "description": "默认是找空柱子,人多开循坏找柱子或者开挑战,否则一段时间找不到空柱子会结束任务;建议不要开挑战和额外奖励柱子,如果人多会乱点有人的柱子",
+            "description": "默认找空柱子,人多开循坏找柱子或者开挑战,否则一段时间找不到空柱子会结束任务,只吃低保分;建议不要开挑战和额外奖励柱子,如果人多会乱点有人的柱子",
             "group": [
                 "weekly"
             ],
@@ -114,7 +114,7 @@
         },
         "无限循环找柱子": {
             "type": "switch",
-            "description": "测试功能无限寻找空柱子,实际上会寻找UINT_MAX(4294967295)次",
+            "description": "测试功能无限寻找空柱子",
             "cases": [
                 {
                     "name": "No"
@@ -123,16 +123,16 @@
                     "name": "Yes",
                     "pipeline_override": {
                         "left_swipe_for_empty_column": {
-                            "max_hit": 4294967295
+                            "max_hit": 976105668
                         },
                         "right_swipe_for_empty_column": {
-                            "max_hit": 4294967295
+                            "max_hit": 976105668
                         },
                         "up_swipe_for_empty_column": {
-                            "max_hit": 4294967295
+                            "max_hit": 976105668
                         },
                         "down_swipe_for_empty_column": {
-                            "max_hit": 4294967295
+                            "max_hit": 976105668
                         }
                     }
                 }

@@ -241,3 +241,4 @@ jobs:
         with:
           name: MaaAutoNaruto-${{ matrix.os }}-${{ matrix.arch }}-${{ needs.meta.outputs.tag }}
           path: "install"
+          include-hidden-files: true

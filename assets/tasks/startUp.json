@@ -91,7 +91,7 @@
         },
         "账号属性": {
             "type": "select",
-            "description": "因为微信不能用模拟器登录所以无法自动登录,对其他任务没影响;同时影响切换到的账号的类型,注意要确保自己调出的登录界面是横屏的",
+            "description": "因为微信不能用模拟器登录所以无法自动登录,对其他任务没影响;同时影响切换到的账号的类型,注意要确保自己调出的登录界面是横屏的,否则可能卡死",
             "cases": [
                 {
                     "name": "安卓QQ"
@@ -183,7 +183,7 @@
         },
         "拒绝qq获取火影信息": {
             "type": "switch",
-            "description": "开启允许MAN管理qq和火影信息才会生效;在qq申请界面,拒绝qq获取火影信息;在低分辨率,卡顿等情况下不生效",
+            "description": "开启允许MAN管理qq和火影信息才会生效;建议不开,在低分辨率,卡顿等情况下不生效且容易卡死;在qq申请界面,拒绝qq获取火影信息",
             "cases": [
                 {
                     "name": "No"
@@ -196,11 +196,21 @@
                                 "click_start_game",
                                 "[JumpBack]start_up_loading",
                                 "[JumpBack]close_teenager_page",
-                                "[JumpBack]refuse_info",
-                                "[JumpBack]agree_log_in",
                                 "check_agreement",
                                 "agree_agreement",
-                                "[JumpBack]agreement_not_agree"
+                                "[JumpBack]in_agreement",
+                                "[JumpBack]refuse_info",
+                                "[JumpBack]agree_log_in",
+                                "before_game",
+                                "[JumpBack]start_up_check_has_x",
+                                "[JumpBack]close_friend_rank",
+                                "[JumpBack]splash_screen",
+                                "[JumpBack]close_before_game_notice",
+                                "[JumpBack]im_come_back",
+                                "[JumpBack]im_come_back_award",
+                                "[JumpBack]weekly_sign",
+                                "[JumpBack]close_chat",
+                                "check_main_screen_and_stop"
                             ]
                         },
                         "start_up_switch_social_media_account": {
@@ -216,7 +226,9 @@
                             "next": [
                                 "switch_account_to_switch_area",
                                 "[JumpBack]refuse_info",
-                                "[JumpBack]agree_log_in"
+                                "[JumpBack]agree_log_in",
+                                "check_agreement",
+                                "agree_agreement"
                             ]
                         },
                         "agree_agreement": {
@@ -227,6 +239,14 @@
                                 "[JumpBack]agree_log_in",
                                 "click_start_game",
                                 "[JumpBack]close_teenager_page"
+                            ]
+                        },
+                        "agree_log_in": {
+                            "next": [
+                                "without_agree_log_in",
+                                "empty_number",
+                                "[JumpBack]refuse_info",
+                                "agree_log_in"
                             ]
                         }
                     }

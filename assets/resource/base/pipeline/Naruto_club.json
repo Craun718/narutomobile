@@ -21,8 +21,7 @@
         ],
         "template": "Naruto_club/club_icon.png",
         "pre_delay": 0,
-        "action": "Swipe",
-        "duration": 50,
+        "action": "Click",
         "post_wait_freezes": 300,
         "post_delay": 0,
         "next": [
@@ -1081,7 +1080,8 @@
             "benefit_station",
             "club_third_award",
             "club_third_award_done",
-            "check_club_all_submit"
+            "check_club_all_submit",
+            "roger_naruto_club_sign"
         ],
         "on_error": [
             "club_second_award_done",
@@ -1123,25 +1123,51 @@
         "post_delay": 0
     },
     "submit_lag": {
-        "recognition": "ColorMatch",
-        "roi": [
-            570,
-            291,
-            140,
-            135
+        "recognition": "Or",
+        "any_of": [
+            {
+                "recognition": "ColorMatch",
+                "roi": [
+                    570,
+                    291,
+                    140,
+                    135
+                ],
+                "method": 4,
+                "lower": [
+                    44,
+                    44,
+                    43
+                ],
+                "upper": [
+                    45,
+                    44,
+                    44
+                ],
+                "count": 500
+            },
+            {
+                "recognition": "ColorMatch",
+                "roi": [
+                    570,
+                    291,
+                    140,
+                    135
+                ],
+                "method": 4,
+                "lower": [
+                    74,
+                    72,
+                    71
+                ],
+                "upper": [
+                    75,
+                    74,
+                    73
+                ],
+                "count": 500
+            }
         ],
-        "method": 4,
-        "lower": [
-            45,
-            45,
-            44
-        ],
-        "upper": [
-            46,
-            45,
-            45
-        ],
-        "count": 1000,
         "pre_delay": 0,
         "post_delay": 300
     },
@@ -1194,32 +1220,15 @@
         }
     },
     "club_first_award_done": {
-        "recognition": "Or",
-        "any_of": [
-            {
-                "recognition": "TemplateMatch",
-                "roi": [
-                    226,
-                    95,
-                    155,
-                    624
-                ],
-                "template": "Naruto_club/club_first_award_done.png",
-                "threshold": 0.85
-            },
-            {
-                "recognition": "OCR",
-                "roi": [
-                    226,
-                    95,
-                    155,
-                    624
-                ],
-                "expected": [
-                    "已领"
-                ]
-            }
+        "recognition": "TemplateMatch",
+        "roi": [
+            226,
+            95,
+            155,
+            624
         ],
+        "template": "Naruto_club/club_first_award_done.png",
+        "threshold": 0.8,
         "pre_wait_freezes": 300,
         "pre_delay": 0,
         "post_wait_freezes": 300,
@@ -1358,7 +1367,8 @@
             "second_award_lock",
             "confirm_club_second_award",
             "club_second_award",
-            "club_second_award_done"
+            "club_second_award_done",
+            "roger_naruto_club_sign"
         ],
         "on_error": "award_kale",
         "focus": {
@@ -1412,32 +1422,15 @@
         "post_delay": 0
     },
     "club_second_award_done": {
-        "recognition": "Or",
-        "any_of": [
-            {
-                "recognition": "TemplateMatch",
-                "roi": [
-                    400,
-                    192,
-                    113,
-                    527
-                ],
-                "template": "Naruto_club/club_second_award_done.png",
-                "threshold": 0.85
-            },
-            {
-                "recognition": "OCR",
-                "roi": [
-                    400,
-                    192,
-                    113,
-                    527
-                ],
-                "expected": [
-                    "已领"
-                ]
-            }
+        "recognition": "TemplateMatch",
+        "roi": [
+            400,
+            192,
+            113,
+            527
         ],
+        "template": "Naruto_club/club_second_award_done.png",
+        "threshold": 0.8,
         "pre_delay": 0,
         "post_wait_freezes": 300,
         "post_delay": 0,
@@ -1482,7 +1475,8 @@
             "third_award_lock",
             "confirm_club_third_award",
             "club_third_award",
-            "club_third_award_done"
+            "club_third_award_done",
+            "roger_naruto_club_sign"
         ],
         "on_error": ["no_third_award"],
         "focus": {

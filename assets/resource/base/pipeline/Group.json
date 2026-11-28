@@ -567,6 +567,12 @@
     },
     "pursuit_dawn_organization_award": {
         "recognition": "TemplateMatch",
+        "roi": [
+            390,
+            567,
+            696,
+            152
+        ],
         "template": "Group/dawn_organization_award_check.png",
         "pre_delay": 0,
         "post_delay": 400,
@@ -606,17 +612,41 @@
         "threshold": 0.97,
         "pre_delay": 0,
         "action": "Click",
-        "post_wait_freezes": 900,
+        "post_wait_freezes": {
+            "time": 400,
+            "target": [
+                467,
+                271,
+                313,
+                237
+            ],
+            "threshold": 0.8
+        },
         "post_delay": 0,
         "next": [
-            "check_no_pursuit_dawn_organization_award",
-            "one_key_get_pursuit_dawn_organization_award",
-            "[JumpBack]get_pursuit_dawn_organization_award",
+            "pursuit_dawn_organization_in_award",
             "pursuit_dawn_organization_award_undone"
         ],
         "focus": {
             "Node.Action.Starting": "<font color=\"DeepSkyBlue\">追击晓组织奖励未领取</font>"
         }
+    },
+    "pursuit_dawn_organization_in_award": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            160,
+            201,
+            150,
+            103
+        ],
+        "template": "Group/check_in_dawn_organization_award.png",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "one_key_get_pursuit_dawn_organization_award",
+            "[JumpBack]get_pursuit_dawn_organization_award",
+            "check_no_pursuit_dawn_organization_award"
+        ]
     },
     "one_key_get_pursuit_dawn_organization_award": {
         "recognition": "TemplateMatch",
@@ -649,7 +679,16 @@
         "template": "Group/dawn_organization_award_waiting.png",
         "pre_delay": 0,
         "action": "Click",
-        "post_wait_freezes": 200,
+        "post_wait_freezes": {
+            "time": 400,
+            "target": [
+                467,
+                271,
+                313,
+                237
+            ],
+            "threshold": 0.8
+        },
         "post_delay": 0,
         "focus": {
             "Node.Action.Starting": "<font color=\"DeepSkyBlue\">领取追击晓组织奖励</font>"
@@ -701,6 +740,7 @@
         "post_wait_freezes": 400,
         "post_delay": 0,
         "next": [
+            "one_key_get_pursuit_dawn_organization_award",
             "check_no_pursuit_dawn_organization_award_1",
             "[JumpBack]get_pursuit_dawn_organization_award_1"
         ],
@@ -719,7 +759,16 @@
         "template": "Group/dawn_organization_award_waiting.png",
         "pre_delay": 0,
         "action": "Click",
-        "post_wait_freezes": 200,
+        "post_wait_freezes": {
+            "time": 400,
+            "target": [
+                467,
+                271,
+                313,
+                237
+            ],
+            "threshold": 0.8
+        },
         "post_delay": 0,
         "focus": {
             "Node.Action.Starting": "<font color=\"DeepSkyBlue\">领取追击晓组织奖励</font>"

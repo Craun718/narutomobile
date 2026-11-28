@@ -412,48 +412,79 @@ class MissionOfficeStrategy(CustomRecognition):
             return CustomRecognition.AnalyzeResult(box=None, detail={})
 
 
+def read_copper(context, image):
+    """返回 (完整OCR文本, (当前轮次, 上限轮次, 当前次数, 上限次数) 或 None)"""
+    d = context.run_recognition(
+        "custom_ocr_get_copper",
+        image,
+        {"custom_ocr_get_copper": {"roi": [64, 468, 358, 32]}},
+    )
+    text = str(d.best_result.text).strip() if d and d.hit else ""
+
+    m1 = re.search(r"(\d+)[/／|](\d+)轮", text)
+    m2 = re.search(r"投币.*?(\d+)[/／|](\d+)", text)
+
+    if not (m1 and m2):
+        logger.warning(f"招财识别失败,原始文本:{text!r}")
+        return text, None
+
+    v = (int(m1[1]), int(m1[2]), int(m2[1]), int(m2[2]))
+    if any(x > 50 for x in v):
+        logger.warning(f"招财识别数值超过50,原始文本:{text!r}")
+        return text, None
+
+    return text, v
+
+
 @AgentServer.custom_recognition("CheckGetCopperRoll")
 class CheckGetCopperRoll(CustomRecognition):
-    """
-    检测招财轮次,识别轮次大于设定轮次+1则通过
-    """
+    """检测招财轮次,识别轮次大于设定轮次+1则通过"""
 
-    def analyze(self, context: Context, argv: CustomRecognition.AnalyzeArg) -> CustomRecognition.AnalyzeResult:
-        roi = [104, 468, 40, 31]
-        param = json.loads(argv.custom_recognition_param)
-        count = int(param.get("count", "1"))
-        now_count, _ = get_digit_count(context, argv.image, roi)
-        if now_count is None:
-            now_count = 66
-
+    def analyze(self, context, argv):
+        count = int(json.loads(argv.custom_recognition_param).get("count", "1"))
+        text, v = read_copper(context, argv.image)
+        now_count = v[0] if v else 51
+        logger.info(f"当前轮次:{now_count},设定轮次{count},原始文本:{text!r}")
         if now_count >= count + 1:
-            logger.info(f"当前值: {now_count},达到最大执行次数{count}")
             return CustomRecognition.AnalyzeResult(box=Rect(0, 0, 1, 1), detail={})
-
-        logger.debug(f"招财轮次计数器状态： 最大值: {count} 当前值: {now_count} ")
         return CustomRecognition.AnalyzeResult(box=None, detail={})
 
 
 @AgentServer.custom_recognition("CheckGetCopperCount")
 class CheckGetCopperCount(CustomRecognition):
+    """检测招财次数,识别次数大于设定次数则通过"""
+
+    def analyze(self, context, argv):
+        count = int(json.loads(argv.custom_recognition_param).get("count", "1"))
+        text, v = read_copper(context, argv.image)
+        now_count = v[2] if v else 51
+        logger.info(f"当前次数:{now_count},设定次数{count},原始文本:{text!r}")
+        if now_count >= count:
+            return CustomRecognition.AnalyzeResult(box=Rect(0, 0, 1, 1), detail={})
+        return CustomRecognition.AnalyzeResult(box=None, detail={})
+
+
+@AgentServer.custom_recognition("InitBuyEnergyCount")
+class InitBuyEnergyCount(CustomRecognition):
     """
-    检测招财次数,识别次数大于设定次数则通过
+    初始化购买体力计数器: 识别到 0-30 的数字则通过,重置 CheckBuyEnergyCount 的初始值
     """
 
     def analyze(self, context: Context, argv: CustomRecognition.AnalyzeArg) -> CustomRecognition.AnalyzeResult:
-        roi = [309, 468, 27, 30]
-        param = json.loads(argv.custom_recognition_param)
-        count = int(param.get("count", "1"))
-        now_count, _ = get_digit_count(context, argv.image, roi)
-        if now_count is None:
-            now_count = 66
+        roi = [637, 379, 120, 56]
+        value, _ = get_digit_count(context, argv.image, roi)
 
-        if now_count >= count:
-            logger.info(f"当前值: {now_count},达到最大执行次数{count}")
-            return CustomRecognition.AnalyzeResult(box=Rect(0, 0, 1, 1), detail={})
+        if value is None:
+            logger.info("初始值未识别到数字")
+            return CustomRecognition.AnalyzeResult(box=None, detail={})
 
-        logger.debug(f"招财次数计数器状态： 最大值: {count} 当前值: {now_count} ")
-        return CustomRecognition.AnalyzeResult(box=None, detail={})
+        if not (0 <= value <= 30):
+            logger.warning(f"识别值 {value} 出错,")
+            return CustomRecognition.AnalyzeResult(box=None, detail={"value": value})
+
+        CheckBuyEnergyCount.start_count = value
+        logger.info(f"InitBuyEnergyCount: 识别到有效值 {value}")
+        return CustomRecognition.AnalyzeResult(box=Rect(0, 0, 1, 1), detail={"value": value})
 
 
 @AgentServer.custom_recognition("CheckBuyEnergyCount")
@@ -465,24 +496,33 @@ class CheckBuyEnergyCount(CustomRecognition):
     start_count = -1
 
     def analyze(self, context: Context, argv: CustomRecognition.AnalyzeArg) -> CustomRecognition.AnalyzeResult:
-        roi = [499, 374, 251, 59]
+        roi = [637, 379, 120, 56]
         param = json.loads(argv.custom_recognition_param)
         count = int(param.get("count", "1"))
         if self.start_count == -1:
-            value, _ = get_digit_count(context, argv.image, roi)
-            self.start_count = value if value else 0
-
-        value, _ = get_digit_count(context, argv.image, roi)
-        now_count = value if value else 0
-
-        if self.start_count - now_count >= count:
-            logger.info(
-                f"当前值:{self.start_count - now_count},达到最大执行次数{count},初始值{self.start_count},识别值{now_count}"  # noqa: E501
-            )
+            logger.info("出错,未初始化")
             return CustomRecognition.AnalyzeResult(box=Rect(0, 0, 1, 1), detail={})
 
+        value, _ = get_digit_count(context, argv.image, roi)
+        if value is None:
+            logger.info("识别数字出错,任务停止")
+            return CustomRecognition.AnalyzeResult(box=Rect(0, 0, 1, 1), detail={})
+
+        now_count = value
+        sum_count = self.start_count - now_count
+
+        if sum_count < 0:
+            logger.info("识别值大于初始值,识别出错,任务停止")
+            return CustomRecognition.AnalyzeResult(box=Rect(0, 0, 1, 1), detail={"now_count": now_count})
+
+        if sum_count >= count:
+            logger.info(
+                f"达到设定值{count},累计值:{sum_count},初始值{self.start_count},识别值{now_count}"  # noqa: E501
+            )
+            return CustomRecognition.AnalyzeResult(box=Rect(0, 0, 1, 1), detail={"now_count": now_count})
+
         logger.debug(
-            f"购买体力计数器状态: 最大值:{count} 当前值: {self.start_count - now_count},初始值{self.start_count},识别值{now_count}"  # noqa: E501
+            f"购买体力计数器状态:设定值:{count} 累计值:{sum_count},初始值{self.start_count},识别值{now_count}"  # noqa: E501
         )
         return CustomRecognition.AnalyzeResult(box=None, detail={})
 
